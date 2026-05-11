@@ -1,0 +1,51 @@
+# .github/workflows/ci.yml
+# Se declanseaza automat la fiecare push sau pull request pe main
+
+name: CI - Teste, Lint, Build
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  ci:
+    name: "🔍 Lint + ✅ Teste + 🏗️ Build"
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20.x, 22.x]   # testeaza pe doua versiuni Node
+
+    steps:
+      - name: "📥 Descarca codul"
+        uses: actions/checkout@v4
+
+      - name: "⚙️ Instaleaza Node.js ${{ matrix.node-version }}"
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+
+      - name: "📦 Instaleaza dependintele"
+        run: npm install
+
+      - name: "🔍 Ruleaza Linting (ESLint)"
+        run: npm run lint
+
+      - name: "✅ Ruleaza Testele"
+        run: npm test
+
+      - name: "🏗️ Ruleaza Build"
+        run: npm run build
+
+      - name: "🎉 Rezumat"
+        if: success()
+        run: |
+          echo "================================================"
+          echo "  Toate verificarile au trecut cu succes!"
+          echo "  Node: ${{ matrix.node-version }}"
+          echo "  Commit: ${{ github.sha }}"
+          echo "  Branch: ${{ github.ref_name }}"
+          echo "================================================"
